@@ -39,11 +39,11 @@ services:
   web:
     build: .
     container_name: mru_web
-    command: python manage.py runserver 0.0.0.0:8000
+    command: python manage.py runserver 0.0.0.0:24602
     volumes:
       - .:/code
     ports:
-      - "25602:8000"
+      - "25602:24602"
     env_file:
       - .env
     depends_on:
