@@ -179,7 +179,12 @@
                             <i class="bi bi-bar-chart-line"></i> Comparison
                         </a>
                     </li>
-                    <li class="nav-item">
+                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'calculator' %}active{% endif %}" href="{% url 'calculator' %}">
+                            <i class="bi bi-calculator"></i> Calculator
+                        </a>
+                    </li>   
+                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'statistics' %}active{% endif %}" href="{% url 'statistics' %}">
                             <i class="bi bi-graph-up"></i> Statistics
                         </a>

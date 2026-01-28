@@ -24,8 +24,11 @@ def get_db_connection():
     )
 
 def fetch_bcm_rates():
+
+    from datetime import date
+    today = date.today().strftime('%Y-%m-%d')
     """Retrieves 24+ months of official USD/MRU rates from BCM API[cite: 5, 71]."""
-    url = "https://connect.bcm.mr/api/cours_change_reference?from=2024-01-01&to=2026-01-11&currency=*"
+    url = f"https://connect.bcm.mr/api/cours_change_reference?from=2024-01-01&to={today}&currency=*"
     try:
         logger.info("Connecting to BCM API for historical reference rates...")
         # verify=False is used due to local issuer certificate issues on dlab server
@@ -86,13 +89,17 @@ def save_data(asset_code, name, category, dataframe, mru_rates):
         else:
             # BTC, Gold, Iron, Copper are USD-based commodities [cite: 6]
             final_val = raw_val * rate
+        data_source = "BCM" if asset_code == "USD" else "Yahoo Finance"
         
         # SQL Insert with Idempotence (ON CONFLICT) [cite: 56, 79]
+        # Update the SQL in your scraper.py:
         cur.execute("""
-            INSERT INTO app_price (date, value_mru, asset_id)
-            VALUES (%s, %s, %s)
-            ON CONFLICT (asset_id, date) DO NOTHING
-        """, (date.date(), final_val, asset_id))
+          INSERT INTO app_price (date, value_mru, asset_id, source)
+          VALUES (%s, %s, %s, %s)
+          ON CONFLICT (asset_id, date) 
+          DO UPDATE SET value_mru = EXCLUDED.value_mru
+          """, (date.date(), final_val, asset_id, data_source))
+
         count += 1
     
     conn.commit()

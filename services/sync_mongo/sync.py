@@ -47,7 +47,7 @@ class PostgresMongoSync:
         """Récupérer les données de PostgreSQL"""
         try:
             with conn.cursor(cursor_factory=RealDictCursor) as cursor:
-                # Requête pour récupérer tous les prix
+                # FIXED: Removed p.created_at and p.updated_at to match your DB schema
                 query = """
                     SELECT 
                         p.id,
@@ -55,10 +55,8 @@ class PostgresMongoSync:
                         a.name as asset_name,
                         a.category as asset_category,
                         p.date,
-                        p.price_mru,
-                        p.source,
-                        p.created_at,
-                        p.updated_at
+                        p.value_mru,  
+                        p.source
                     FROM app_price p
                     JOIN app_asset a ON p.asset_id = a.id
                     ORDER BY p.date DESC, a.code
@@ -83,18 +81,16 @@ class PostgresMongoSync:
         
         for price in prices:
             try:
-                # Créer un document MongoDB
+                # FIXED: Removed created_at/updated_at from the document mapping
                 doc = {
                     'postgres_id': price['id'],
                     'asset_code': price['asset_code'],
                     'asset_name': price['asset_name'],
                     'asset_category': price['asset_category'],
-                    'date': price['date'],
-                    'price_mru': float(price['price_mru']),
+                    'date': str(price['date']), # Convert date to string for MongoDB compatibility
+                    'price_mru': float(price['value_mru']),
                     'source': price['source'],
-                    'synced_at': datetime.utcnow(),
-                    'created_at': price['created_at'],
-                    'updated_at': price['updated_at']
+                    'synced_at': datetime.utcnow()
                 }
                 
                 # Upsert (évite les doublons)
@@ -105,7 +101,6 @@ class PostgresMongoSync:
                 )
                 
                 synced_count += 1
-                
                 if synced_count % 100 == 0:
                     logger.info(f"Synced {synced_count} records...")
                     
@@ -123,39 +118,25 @@ class PostgresMongoSync:
         logger.info("=" * 50)
         
         start_time = time.time()
-        
         try:
-            # Connexion PostgreSQL
             pg_conn = self.connect_postgres()
-            
-            # Récupérer les données
             prices = self.fetch_prices_from_postgres(pg_conn)
-            
-            # Synchroniser vers MongoDB
             synced_count = self.sync_to_mongodb(prices)
-            
-            # Fermer la connexion
             pg_conn.close()
             
             elapsed_time = time.time() - start_time
             logger.info(f"Sync finished in {elapsed_time:.2f}s")
             logger.info(f"Total records synced: {synced_count}")
-            
             return synced_count
-            
         except Exception as e:
             logger.error(f"Sync failed: {e}")
             return 0
 
 def main():
     logger.info("PostgreSQL → MongoDB Sync Service started")
-    
-    # Intervalle (par défaut: 6h = 21600s)
     sync_interval = int(os.getenv('SYNC_INTERVAL', '21600'))
-    
     syncer = PostgresMongoSync()
     
-    # Attendre que les bases soient prêtes
     logger.info("Waiting for databases...")
     time.sleep(15)
     
