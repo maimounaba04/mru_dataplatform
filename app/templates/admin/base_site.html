@@ -6,8 +6,12 @@
 {% block branding %}
 <div id="site-name">
     <a href="{% url 'admin:index' %}" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
-        <i class="bi bi-currency-exchange" style="font-size: 24px;"></i>
-        <span>🇲🇷 MRU DataPlatform Administration</span>
+        <!-- Icône de change de Bootstrap Icons -->
+        <i class="bi bi-currency-exchange" style="font-size: 24px; color: #ffffff;"></i>
+        <span style="display: flex; gap: 6px; align-items: center;">
+            <span style="color: #ffffff; font-weight: 800; font-size: 1.3rem;">🇲MRU</span>
+            <span style="color: rgba(255,255,255,0.8); font-weight: 400; font-size: 1.3rem;">DataPlatform</span>
+        </span>
     </a>
 </div>
 {% endblock %}
@@ -16,87 +20,190 @@
 
 {% block extrastyle %}
 {{ block.super }}
+<!-- Importation des icônes Bootstrap -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 <style>
-    /* NUCLEAR OPTION - Override everything */
+    /* --- RÉINITIALISATION GÉNÉRALE --- */
     html, body {
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
+        min-height: 100vh !important;
         overflow-x: hidden !important;
+        /* Fond vert extrêmement pâle pour remplacer le gris par défaut */
+        background-color: #f0f7f2 !important; 
     }
-    
+
     * {
         box-sizing: border-box !important;
     }
-    
-    /* Hide the sidebar completely */
-    #nav-sidebar {
+
+    /* Suppression de la barre latérale pour un affichage pleine largeur */
+    #nav-sidebar, .nav-sidebar {
         display: none !important;
         width: 0 !important;
+        flex: 0 0 0 !important;
     }
-    
-    /* Remove ALL Django default containers and spacing - EVERY POSSIBLE SELECTOR */
+
+    /* --- MISE EN PAGE PLEINE LARGEUR (FULL PAGE) --- */
     #container,
-    div.container,
+    #main,
     .main,
     #content,
     #content-main,
     .colMS,
     .colM,
-    div[class*="col"] {
-        width: 100vw !important;
-        min-width: 100vw !important;
-        max-width: 100vw !important;
+    .dashboard #content {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
+        display: block !important;
+        min-height: calc(100vh - 100px);
     }
-    
-    /* Target the breadcrumbs container specifically */
+
+    /* --- FILS D'ARIANE (BREADCRUMBS) --- */
     .breadcrumbs {
         width: 100% !important;
         margin: 0 !important;
+        padding: 12px 50px !important;
+        background: #ffffff !important;
+        /* Bordure subtile en vert olive au lieu du gris */
+        border-bottom: 1px solid #cddccf !important; 
         box-sizing: border-box !important;
+        color: #004d25 !important;
+        font-size: 14px;
     }
-    
-    /* Custom header styling - full width */
+
+    .breadcrumbs a {
+        color: #006233 !important; /* Remplacement du bleu par le vert MRU */
+        font-weight: 500;
+    }
+
+    .breadcrumbs a:hover {
+        text-decoration: underline !important;
+    }
+
+    /* --- HEADER & IDENTITÉ VISUELLE --- */
     #header {
-        background: linear-gradient(135deg, #006233 0%, #004d25 100%);
-        color: white;
-        padding: 15px 0;
+        background: linear-gradient(135deg, #006233 0%, #004d25 100%) !important;
+        color: white !important;
+        padding: 15px 0 !important;
         width: 100% !important;
         margin: 0 !important;
+        height: auto !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        border: none !important;
     }
-    
+
     #branding {
-        padding: 0 50px;
-        width: 100%;
-        box-sizing: border-box;
+        padding: 0 50px !important;
+        display: flex !important;
+        align-items: center !important;
     }
-    
-    #site-name a {
-        color: white !important;
-        font-weight: 700;
-        font-size: 1.2rem;
-    }
-    
+
+    /* Outils utilisateur (Bonjour, [Nom] / Déconnexion) */
     #user-tools {
-        color: rgba(255,255,255,0.9);
-        padding: 0 50px;
-    }
-    
-    #user-tools a {
+        padding: 0 50px !important;
+        margin: 0 !important;
+        font-weight: 500 !important;
+        top: 0 !important;
+        position: relative !important;
         color: white !important;
-        border-bottom-color: rgba(255,255,255,0.5) !important;
     }
-    
+
+    #user-tools a {
+        color: #ffffff !important; /* Force l'écriture en blanc */
+        text-decoration: none !important;
+        border-bottom: 1px solid transparent !important;
+        transition: all 0.2s ease;
+    }
+
     #user-tools a:hover {
-        border-bottom-color: white !important;
+        border-bottom: 1px solid #ffffff !important;
     }
+
+    /* --- FILTRES (Remplacement du bleu par le vert) --- */
+    #changelist-filter {
+        background-color: #ffffff !important;
+        border-left: 1px solid #cddccf !important;
+    }
+
+    #changelist-filter h2 {
+        background: #006233 !important; /* Titre du filtre en vert au lieu du bleu */
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        text-transform: uppercase !important;
+    }
+
+    #changelist-filter li.selected a {
+        color: #006233 !important;
+        border-left: 4px solid #006233 !important;
+    }
+
+    /* --- OVERRIDE DES ÉLÉMENTS DJANGO (REMPLACEMENT BLEU/GRIS) --- */
     
-    /* Toggle button (hide it since we removed sidebar) */
-    #toggle-nav-sidebar {
+    /* Liens dans le contenu */
+    #content a:link, #content a:visited {
+        color: #006233 !important;
+    }
+
+    #content a:hover {
+        color: #004d25 !important;
+    }
+
+    /* Boutons principaux (Écriture blanche forcée) */
+    .button, input[type=submit], input[type=button], .submit-row input, a.addlink, .changelist-form .actions button.button, .search-container input[type=submit] {
+        background: #006233 !important;
+        border: none !important;
+        border-radius: 4px !important;
+        padding: 10px 20px !important;
+        color: #ffffff !important; /* Écriture en blanc impérative */
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .button:hover, input[type=submit]:hover, a.addlink:hover {
+        background: #004d25 !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    }
+
+    /* Boutons de suppression ou d'annulation */
+    .button.default, input[type=submit].default {
+        background: #004d25 !important;
+        color: #ffffff !important;
+    }
+
+    /* Masquer les éléments de navigation inutilisés */
+    #toggle-nav-sidebar, .sticky-separator {
         display: none !important;
+    }
+
+    /* Zone de contenu principal - Extension pour occuper la page */
+    .inner-contents, #content-main {
+        padding: 30px 50px !important;
+        min-height: 80vh !important;
+    }
+
+    #changelist .changelist-form-container {
+        flex: 1 1 auto !important;
+    }
+
+    /* Correction pour les en-têtes de colonnes dans les listes */
+    .results table thead th {
+        background: #f0f7f2 !important;
+        border-bottom: 2px solid #cddccf !important;
+    }
+
+    .results table thead th .text a {
+        color: #004d25 !important;
+        font-weight: 700 !important;
     }
 </style>
 {% endblock %}

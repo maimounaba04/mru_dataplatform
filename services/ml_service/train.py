@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split, TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.pipeline import Pipeline
-
+from prefect import flow, task
 warnings.filterwarnings('ignore')
 
 
@@ -26,7 +26,7 @@ def get_connection():
         host=os.getenv('DB_HOST', 'db')
     )
 
-
+@task(retries=2)
 def fetch_asset_data(asset_code):
     """Fetch data using parameterized query — no SQL injection"""
     conn = get_connection()
@@ -116,7 +116,7 @@ FEATURE_COLUMNS = [
     'min_30', 'max_30', 'range_30',
 ]
 
-
+@task
 def train_asset_model(asset_code):
     print(f"\n{'='*50}")
     print(f"  Training model for: {asset_code}")
@@ -214,6 +214,7 @@ def train_asset_model(asset_code):
     return metadata
 
 
+
 # ─────────────────────────────────────────────
 # 4. PREDICTION FUNCTION
 # ─────────────────────────────────────────────
@@ -262,33 +263,27 @@ def predict_future(asset_code, days_ahead=30):
 # ─────────────────────────────────────────────
 # 5. MAIN — Train all assets
 # ─────────────────────────────────────────────
-if __name__ == "__main__":
-    # Fetch all asset codes dynamically from DB
+@flow(name="ML Training Pipeline")
+def training_flow():
+    logger = get_run_logger()
+    logger.info("🚀 Starting Orchestrated ML Training...")
+
+    # 1. Get Asset Codes
     conn = get_connection()
     assets_df = pd.read_sql("SELECT code FROM app_asset", conn)
     conn.close()
     asset_codes = assets_df['code'].tolist()
 
-    print(f"🚀 Training models for {len(asset_codes)} assets: {asset_codes}\n")
-
+    # 2. Train each asset as a task
     results = {}
     for code in asset_codes:
-        meta = train_asset_model(code)
+        meta = train_asset_model(code) # This is a @task, so Prefect tracks it
         if meta:
             results[code] = meta
+            logger.info(f"✅ Trained {code} - R2: {meta['r2']:.4f}")
 
-    # Summary
-    print(f"\n{'='*50}")
-    print(f"  📊 TRAINING SUMMARY")
-    print(f"{'='*50}")
-    print(f"  {'Asset':<8} {'R²':>8} {'RMSE':>12} {'MAE':>12} {'Samples':>10}")
-    print(f"  {'-'*54}")
-    for code, meta in results.items():
-        print(f"  {code:<8} {meta['r2']:>8.4f} {meta['rmse']:>12.4f} {meta['mae']:>12.4f} {meta['n_samples']:>10}")
+    return results
 
-    # Demo predictions
-    print(f"\n\n{'='*50}")
-    print(f"  🔮 PREDICTIONS DEMO (next 7 days)")
-    print(f"{'='*50}")
-    for code in list(results.keys())[:3]:
-        predict_future(code, days_ahead=7)
+if __name__ == "__main__":
+    # This allows you to run it locally or via deployment
+    training_flow()

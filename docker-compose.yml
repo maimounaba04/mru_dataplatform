@@ -100,7 +100,7 @@ services:
       - PREFECT_SERVER_API_HOST=0.0.0.0
       - PREFECT_API_URL=http://144.76.198.221:4200/api
     ports:
-      - "4200:4200"
+      - "6002:4200"
     networks:
       - mru_network
 
