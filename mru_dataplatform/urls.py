@@ -18,4 +18,5 @@ urlpatterns = [
     path('comparison/', views.comparison, name='comparison'),
     path('statistics/', views.statistics, name='statistics'),
     path('calculator/', views.calculator, name='calculator'),
+    path('predictions/', views.predictions, name='predictions'),
 ]

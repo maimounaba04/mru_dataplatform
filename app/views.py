@@ -290,3 +290,100 @@ def calculator(request):
     }
     
     return render(request, 'calculator.html', context)
+
+
+import os
+import joblib
+import json
+import numpy as np
+from django.shortcuts import render
+from .models import Asset, Price
+
+
+def sanitize_metadata(metadata):
+    """Convert all NumPy types to native Python types for safe JSON/template use"""
+    sanitized = {}
+    for k, v in metadata.items():
+        if isinstance(v, (np.integer,)):
+            sanitized[k] = int(v)
+        elif isinstance(v, (np.floating,)):
+            sanitized[k] = float(v)
+        elif isinstance(v, np.ndarray):
+            sanitized[k] = v.tolist()
+        elif isinstance(v, dict):
+            sanitized[k] = {dk: float(dv) if isinstance(dv, (np.floating,)) else dv for dk, dv in v.items()}
+        else:
+            sanitized[k] = v
+    return sanitized
+
+
+def predictions(request):
+    """Load saved models, generate predictions, and build chart data"""
+    assets = Asset.objects.all()
+    predictions_data = []
+    all_chart_data = {}  # keyed by asset code for JS switching
+
+    for asset in assets:
+        meta_path = f'models/{asset.code}_metadata.joblib'
+        model_path = f'models/{asset.code}_model.joblib'
+
+        if not os.path.exists(meta_path) or not os.path.exists(model_path):
+            continue
+
+        metadata = sanitize_metadata(joblib.load(meta_path))
+
+        # Get actual historical prices (last 365 days max)
+        actual_prices = Price.objects.filter(asset=asset).order_by('-date')[:365]
+
+        actual_dates = [p.date.strftime('%Y-%m-%d') for p in reversed(actual_prices)]
+        actual_values = [float(p.value_mru) for p in reversed(actual_prices)]
+
+        latest_price = actual_prices[0] if actual_prices else None
+
+        # Generate predictions for 1, 2 weeks, 1 month
+        pred_7, pred_14, pred_30 = [], [], []
+        try:
+            from services.ml_service.train import predict_future
+            df_30 = predict_future(asset.code, days_ahead=30)
+            if df_30 is not None:
+                records = df_30.to_dict('records')
+                pred_7 = records[:7]
+                pred_14 = records[:14]
+                pred_30 = records[:30]
+        except Exception as e:
+            print(f"Prediction error for {asset.code}: {e}")
+
+        pred_dates_30 = [p['date'] for p in pred_30]
+        pred_values_30 = [p['predicted_price'] for p in pred_30]
+
+        # Build chart data object for JS
+        all_chart_data[asset.code] = {
+            'actual_dates': actual_dates,
+            'actual_values': actual_values,
+            'pred_dates': pred_dates_30,
+            'pred_values': pred_values_30,
+        }
+
+        # Top 5 feature importances sorted
+        feat_imp = metadata.get('feature_importances', {})
+        top_features = sorted(feat_imp.items(), key=lambda x: x[1], reverse=True)[:5]
+
+        predictions_data.append({
+            'asset': asset,
+            'metadata': metadata,
+            'latest_price': latest_price,
+            'pred_7': pred_7,
+            'pred_14': pred_14,
+            'pred_30': pred_30,
+            'top_features': top_features,
+        })
+
+    context = {
+        'predictions_data': predictions_data,
+        'total_models': len(predictions_data),
+        'all_chart_data': json.dumps(all_chart_data),
+        # Pass first asset code as default selected
+        'default_asset': predictions_data[0]['asset'].code if predictions_data else '',
+    }
+
+    return render(request, 'predictions.html', context)
