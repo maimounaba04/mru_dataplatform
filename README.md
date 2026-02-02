@@ -1,4 +1,4 @@
-# 🇲🇷 MRU DataPlatform
+#  MRU DataPlatform
 
 <div align="center">
 
@@ -39,40 +39,40 @@
 
 ---
 
-## 🌟 Project Overview
+##  Project Overview
 
 The **MRU DataPlatform** is an enterprise-grade financial data engineering ecosystem designed to track, analyze, and predict the value of the **Mauritanian Ouguiya (MRU)** against major global assets including:
 
-- 💱 **Currencies**: USD, EUR, CNY, GBP, AED, SAR, and more
-- 📦 **Commodities**: Gold, Silver, Copper, Iron Ore
-- ₿ **Cryptocurrencies**: Bitcoin (BTC)
+- **Currencies**: USD, EUR, CNY, GBP, AED, SAR, and more
+-  **Commodities**: Gold, Silver, Copper, Iron Ore
+-  **Cryptocurrencies**: Bitcoin (BTC)
 
 ### Why This Project Matters
 
 In 2026, the Mauritanian economy is increasingly integrated with global markets. Understanding MRU fluctuations is critical for:
 
-- 🏦 **Banks & Financial Institutions**: Risk management and forex operations
-- 📊 **Traders & Investors**: Data-driven investment decisions
-- 🏛️ **Policy Makers**: Economic trend analysis and forecasting
-- 🎓 **Researchers**: Academic studies on emerging market currencies
+-  **Banks & Financial Institutions**: Risk management and forex operations
+-  **Traders & Investors**: Data-driven investment decisions
+-  **Policy Makers**: Economic trend analysis and forecasting
+-  **Researchers**: Academic studies on emerging market currencies
 
 This platform doesn't just collect data—it **orchestrates**, **synchronizes**, and **predicts** using modern DataOps principles and machine learning.
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
-### 🤖 **Intelligent Data Orchestration**
+###  **Intelligent Data Orchestration**
 - **Prefect 3.0** workflow engine with automatic retries, health monitoring, and fault tolerance
 - Scheduled pipelines run daily to scrape fresh data from Banque Centrale de Mauritanie (BCM)
 - Zero manual intervention required—fully autonomous operation
 
-### 🔄 **Polyglot Persistence Architecture**
+###  **Polyglot Persistence Architecture**
 - **PostgreSQL**: ACID-compliant relational storage for transactional integrity
 - **MongoDB**: High-speed NoSQL mirror for ML feature engineering and analytics
 - Automated bidirectional sync ensures data consistency across both databases
 
-### 🧠 **Advanced Machine Learning**
+###  **Advanced Machine Learning**
 - **Gradient Boosting Regressor** with 27 engineered features
 - Predictive accuracy: **R² > 0.85** on validation sets
 - Features include:
@@ -83,14 +83,14 @@ This platform doesn't just collect data—it **orchestrates**, **synchronizes**,
   - Momentum & rate-of-change metrics
   - Calendar awareness (day of week, month, quarter)
 
-### 📊 **Interactive Web Dashboard**
+###  **Interactive Web Dashboard**
 - Real-time price visualization with **Plotly.js** charts
 - Asset comparison tools (cross-currency analysis)
 - Multi-currency converter with live rates
 - 7-day, 14-day, and 30-day prediction views
 - Responsive design optimized for desktop and mobile
 
-### 🔐 **Production-Ready Infrastructure**
+###  **Production-Ready Infrastructure**
 - Dockerized microservices architecture
 - Parameterized SQL queries (SQL injection protected)
 - Environment-based configuration management
@@ -98,7 +98,7 @@ This platform doesn't just collect data—it **orchestrates**, **synchronizes**,
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -157,7 +157,7 @@ This platform doesn't just collect data—it **orchestrates**, **synchronizes**,
 
 ---
 
-## 🛠️ Technology Stack
+##  Technology Stack
 
 ### **Backend & Core**
 - **Python 3.11**: Modern async capabilities, type hints
@@ -191,7 +191,7 @@ This platform doesn't just collect data—it **orchestrates**, **synchronizes**,
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -203,14 +203,14 @@ Before you begin, ensure you have the following installed:
 
 ### Installation
 
-#### 1️⃣ Clone the Repository
+####  Clone the Repository
 
 ```bash
 git clone https://github.com/yourusername/mru_dataplatform.git
 cd mru_dataplatform
 ```
 
-#### 2️⃣ Configure Environment Variables
+####  Configure Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -237,9 +237,9 @@ DEBUG=False
 ALLOWED_HOSTS=localhost,127.0.0.1
 ```
 
-⚠️ **Security Note**: Never commit the `.env` file to version control. Use `.env.example` as a template.
+**Security Note**: Never commit the `.env` file to version control. Use `.env.example` as a template.
 
-#### 3️⃣ Build and Launch
+####  Build and Launch
 
 ```bash
 # Build all containers
@@ -262,7 +262,7 @@ mru_prefect_server      Up                  4200/tcp
 mru_scraper             Up                  -
 ```
 
-#### 4️⃣ Initialize the Database
+####  Initialize the Database
 
 ```bash
 # Run Django migrations
@@ -275,7 +275,7 @@ docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py loaddata initial_assets.json
 ```
 
-#### 5️⃣ Trigger Initial Data Collection
+####  Trigger Initial Data Collection
 
 ```bash
 # Run the scraper manually for the first time
@@ -288,7 +288,7 @@ docker compose exec web python services/sync_mongo/sync.py
 docker compose exec web python train_model.py
 ```
 
-#### 6️⃣ Access the Platform
+#### Access the Platform
 
 - **Web Dashboard**: http://localhost:8000
 - **Django Admin**: http://localhost:8000/admin
@@ -296,7 +296,7 @@ docker compose exec web python train_model.py
 
 ---
 
-## 📊 Usage & Management
+##  Usage & Management
 
 ### Daily Operations
 
@@ -346,7 +346,7 @@ docker compose exec web prefect work-pool ls
 # Stop all services
 docker compose down
 
-# Stop and remove all data (⚠️ destructive)
+# Stop and remove all data (destructive)
 docker compose down -v
 
 # Restart a specific service
@@ -407,7 +407,7 @@ predictions = model.predict(future_features)
 
 ---
 
-## 🧠 Machine Learning Engine
+##  Machine Learning Engine
 
 ### Feature Engineering (27 Features)
 
@@ -473,7 +473,7 @@ This respects temporal order—no "looking into the future."
 
 ---
 
-## 🌐 API & Endpoints
+##  API & Endpoints
 
 ### Web Interface Routes
 
@@ -503,7 +503,7 @@ This respects temporal order—no "looking into the future."
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ### Model Accuracy Testing
 
@@ -515,8 +515,8 @@ docker compose exec web python test_model.py
 Output shows day-by-day comparison:
 ```
 📊 USD — Last 30 Days Accuracy Test
-  R² Score:       0.9412   ✅ Great
-  MAE %:          0.47%    ✅ Great
+  R² Score:       0.9412    Great
+  MAE %:          0.47%     Great
   
   Day   Date           Actual    Predicted       Diff
   ────────────────────────────────────────────────────
@@ -538,7 +538,7 @@ docker compose exec web coverage report
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 ### Version 2.0 (Q2 2026)
 
@@ -557,7 +557,7 @@ docker compose exec web coverage report
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! This project follows standard open-source practices.
 
@@ -587,7 +587,7 @@ Found a bug? Have a feature request? Open an issue with:
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
@@ -605,46 +605,18 @@ copies of the Software...
 
 ---
 
-## 🙏 Acknowledgments
 
-### Project Team
+##  Contact & Support
 
-**Author**: [Namy Ahmed Abdy](https://github.com/yourusername)  
-**Role**: Full-Stack Data Engineer  
-**Institution**: École Supérieure Polytechnique de Nouakchott (ESP)  
-**Program**: 4th Year Statistics & Data Engineering  
-**Academic Year**: 2025-2026
+- **Email**: 24602@esp.mr
 
-### Special Thanks
-
-- **dlab Team**: Server infrastructure and technical support
-- **Banque Centrale de Mauritanie (BCM)**: Official data source
-- **ESP Faculty**: Dr. [Advisor Name] for project guidance
-- **Prefect Community**: Excellent documentation and support
-- **Open Source Community**: Django, Scikit-Learn, and all dependencies
-
-### Inspiration
-
-This project was inspired by the need for transparent, accessible financial data in emerging markets. By democratizing access to MRU exchange rate analytics, we aim to empower:
-- 🎓 Students learning about financial markets
-- 💼 Small businesses managing foreign currency risk
-- 📊 Researchers studying Mauritanian economic trends
-
----
-
-## 📧 Contact & Support
-
-- **Email**: namy.abdy@esp.mr
-- **LinkedIn**: [Your LinkedIn](https://linkedin.com/in/yourprofile)
 - **Project Issues**: [GitHub Issues](https://github.com/yourusername/mru_dataplatform/issues)
 
 ---
 
 <div align="center">
 
-**⭐ If this project helped you, please consider giving it a star! ⭐**
 
-Made with ❤️ in Nouakchott, Mauritania 🇲🇷
 
 *"Data is the new oil, but only if you know how to refine it."*
 
