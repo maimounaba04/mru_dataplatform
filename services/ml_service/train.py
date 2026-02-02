@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split, TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.pipeline import Pipeline
-from prefect import flow, task
+from prefect import flow, task, get_run_logger
 warnings.filterwarnings('ignore')
 
 

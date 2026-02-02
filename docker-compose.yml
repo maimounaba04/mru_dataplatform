@@ -27,7 +27,7 @@ services:
     volumes:
       - mongo_data:/data/db
     ports:
-      - "27017:27017"
+      - "24607:27017"
     healthcheck:
       test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
       interval: 10s
@@ -104,16 +104,29 @@ services:
     networks:
       - mru_network
 
+  
   prefect_worker:
-    image: prefecthq/prefect:3-latest # Upgrade to v3
+    build: .
     container_name: mru_worker
     entrypoint: ["prefect", "worker", "start", "--pool", "default-agent-pool"]
+    volumes:
+      - .:/code
+    working_dir: /code
+    # Use env_file so it reads the correct MONGO_URL from .env
+    env_file:
+      - .env
     environment:
       - PREFECT_API_URL=http://prefect_server:4200/api
+      # No need to manually list DB_NAME or MONGO_URL here anymore, 
+      # env_file handles it!
     depends_on:
       - prefect_server
+      - db
+      - mongo
     networks:
       - mru_network
+
+
 volumes:
   postgres_data:
   mongo_data:
